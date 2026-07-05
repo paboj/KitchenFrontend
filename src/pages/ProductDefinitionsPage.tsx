@@ -19,6 +19,16 @@ interface FormState {
 
 const emptyForm: FormState = { name: '', unit: 'Unspecified', category: 'Unspecified' }
 
+const CATEGORY_GROUPS: { category: Category; title: string }[] = [
+  { category: 'Dairy', title: 'Nabiał' },
+  { category: 'Meat', title: 'Mięso' },
+  { category: 'Vegetables', title: 'Warzywa' },
+  { category: 'DryGoods', title: 'Sypkie' },
+  { category: 'Spices', title: 'Przyprawy' },
+  { category: 'Other', title: 'Inne' },
+  { category: 'Unspecified', title: 'Nieskategoryzowane' },
+]
+
 export function ProductDefinitionsPage() {
   const [items, setItems] = useState<ProductDefinition[]>([])
   const [loading, setLoading] = useState(true)
@@ -113,37 +123,51 @@ export function ProductDefinitionsPage() {
       ) : items.length === 0 ? (
         <p className="empty-state">Brak definicji produktów.</p>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Nazwa</th>
-              <th>Jednostka</th>
-              <th>Kategoria</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.name.value}>
-                <td>{item.name.value}</td>
-                <td>{UNIT_LABELS[item.unit]}</td>
-                <td>{CATEGORY_LABELS[item.category]}</td>
-                <td className="actions-cell">
-                  <button type="button" className="link-button" onClick={() => openEditModal(item)}>
-                    Edytuj
-                  </button>
-                  <button
-                    type="button"
-                    className="link-button danger"
-                    onClick={() => handleDelete(item.name.value)}
-                  >
-                    Usuń
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        CATEGORY_GROUPS.map((group) => {
+          const groupItems = items.filter((item) => item.category === group.category)
+          return (
+            <section key={group.category} className="section">
+              <h2 className="section-title">{group.title}</h2>
+              {groupItems.length === 0 ? (
+                <p className="empty-state">Brak pozycji.</p>
+              ) : (
+                <table className="data-table product-table">
+                  <thead>
+                    <tr>
+                      <th>Nazwa</th>
+                      <th>Jednostka</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groupItems.map((item) => (
+                      <tr key={item.name.value}>
+                        <td>{item.name.value}</td>
+                        <td>{UNIT_LABELS[item.unit]}</td>
+                        <td className="actions-cell">
+                          <button
+                            type="button"
+                            className="link-button"
+                            onClick={() => openEditModal(item)}
+                          >
+                            Edytuj
+                          </button>
+                          <button
+                            type="button"
+                            className="link-button danger"
+                            onClick={() => handleDelete(item.name.value)}
+                          >
+                            Usuń
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          )
+        })
       )}
 
       {modalOpen && (

@@ -188,6 +188,83 @@ h2 {
   opacity: 0.7;
 }
 
+.stock-table {
+  table-layout: fixed;
+}
+
+.stock-table th:nth-child(1),
+.stock-table td:nth-child(1) {
+  width: 46%;
+}
+
+.stock-table th:nth-child(2),
+.stock-table td:nth-child(2) {
+  width: 14%;
+}
+
+.stock-table th:nth-child(3),
+.stock-table td:nth-child(3) {
+  width: 14%;
+}
+
+.stock-table th:nth-child(4),
+.stock-table td:nth-child(4) {
+  width: 26%;
+}
+
+.product-table {
+  table-layout: fixed;
+}
+
+.product-table th:nth-child(1),
+.product-table td:nth-child(1) {
+  width: 54%;
+}
+
+.product-table th:nth-child(2),
+.product-table td:nth-child(2) {
+  width: 20%;
+}
+
+.product-table th:nth-child(3),
+.product-table td:nth-child(3) {
+  width: 26%;
+}
+
+.section {
+  margin-bottom: 28px;
+}
+
+.section-title {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.detail-row > span:first-child {
+  opacity: 0.7;
+}
+
 .error-banner {
   background: var(--danger-bg);
   color: var(--danger);

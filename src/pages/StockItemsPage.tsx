@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, stockItemsApi } from '../api/client'
 import {
+  CATEGORY_LABELS,
   LOCATION_BY_INDEX,
   LOCATION_LABELS,
   STORAGE_LOCATIONS,
+  UNIT_LABELS,
   type StockItem,
   type StorageLocation,
 } from '../api/types'
@@ -17,6 +19,13 @@ interface FormState {
 
 const emptyForm: FormState = { name: '', amount: '0', location: 'Unspecified' }
 
+const LOCATION_GROUPS: { location: StorageLocation; title: string }[] = [
+  { location: 'Fridge', title: 'Lodówka' },
+  { location: 'Pantry', title: 'Szafki' },
+  { location: 'Freezer', title: 'Zamrażarka' },
+  { location: 'Unspecified', title: 'Nieskategoryzowane' },
+]
+
 export function StockItemsPage() {
   const [items, setItems] = useState<StockItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -27,6 +36,8 @@ export function StockItemsPage() {
   const [form, setForm] = useState<FormState>(emptyForm)
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  const [detailsItem, setDetailsItem] = useState<StockItem | null>(null)
 
   async function load() {
     setLoading(true)
@@ -113,39 +124,62 @@ export function StockItemsPage() {
       ) : items.length === 0 ? (
         <p className="empty-state">Brak pozycji w zapasach.</p>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Nazwa</th>
-              <th>Ilość</th>
-              <th>Lokalizacja</th>
-              <th>Typ</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id.value}>
-                <td>{item.name.value}</td>
-                <td>{item.amount}</td>
-                <td>{LOCATION_LABELS[LOCATION_BY_INDEX[item.location] ?? 'Unspecified']}</td>
-                <td>{item.typeName?.value ?? '—'}</td>
-                <td className="actions-cell">
-                  <button type="button" className="link-button" onClick={() => openEditModal(item)}>
-                    Edytuj
-                  </button>
-                  <button
-                    type="button"
-                    className="link-button danger"
-                    onClick={() => handleDelete(item)}
-                  >
-                    Usuń
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        LOCATION_GROUPS.map((group) => {
+          const groupItems = items.filter(
+            (item) => (LOCATION_BY_INDEX[item.location] ?? 'Unspecified') === group.location,
+          )
+          return (
+            <section key={group.location} className="section">
+              <h2 className="section-title">{group.title}</h2>
+              {groupItems.length === 0 ? (
+                <p className="empty-state">Brak pozycji.</p>
+              ) : (
+                <table className="data-table stock-table">
+                  <thead>
+                    <tr>
+                      <th>Nazwa</th>
+                      <th>Ilość</th>
+                      <th>Jednostka</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groupItems.map((item) => (
+                      <tr key={item.id.value}>
+                        <td>{item.name.value}</td>
+                        <td>{item.amount}</td>
+                        <td>{item.type ? UNIT_LABELS[item.type.unit] : '—'}</td>
+                        <td className="actions-cell">
+                          <button
+                            type="button"
+                            className="link-button"
+                            onClick={() => setDetailsItem(item)}
+                          >
+                            Szczegóły
+                          </button>
+                          <button
+                            type="button"
+                            className="link-button"
+                            onClick={() => openEditModal(item)}
+                          >
+                            Edytuj
+                          </button>
+                          <button
+                            type="button"
+                            className="link-button danger"
+                            onClick={() => handleDelete(item)}
+                          >
+                            Usuń
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          )
+        })
       )}
 
       {modalOpen && (
@@ -199,6 +233,45 @@ export function StockItemsPage() {
               </button>
             </div>
           </form>
+        </Modal>
+      )}
+
+      {detailsItem && (
+        <Modal title={`Szczegóły: ${detailsItem.name.value}`} onClose={() => setDetailsItem(null)}>
+          <div className="details-list">
+            <div className="detail-row">
+              <span>Ilość</span>
+              <span>{detailsItem.amount}</span>
+            </div>
+            <div className="detail-row">
+              <span>Lokalizacja</span>
+              <span>{LOCATION_LABELS[LOCATION_BY_INDEX[detailsItem.location] ?? 'Unspecified']}</span>
+            </div>
+            <div className="detail-row">
+              <span>Typ produktu</span>
+              <span>{detailsItem.typeName?.value ?? '—'}</span>
+            </div>
+            {detailsItem.type ? (
+              <>
+                <div className="detail-row">
+                  <span>Jednostka</span>
+                  <span>{UNIT_LABELS[detailsItem.type.unit]}</span>
+                </div>
+                <div className="detail-row">
+                  <span>Kategoria</span>
+                  <span>{CATEGORY_LABELS[detailsItem.type.category]}</span>
+                </div>
+              </>
+            ) : (
+              <p className="empty-state">Brak zdefiniowanej definicji produktu dla tej nazwy.</p>
+            )}
+          </div>
+
+          <div className="form-actions">
+            <button type="button" className="secondary-button" onClick={() => setDetailsItem(null)}>
+              Zamknij
+            </button>
+          </div>
         </Modal>
       )}
     </div>
